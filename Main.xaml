@@ -1,0 +1,42 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="Orbit VPN" Width="914" Height="642" MinWidth="856" MinHeight="624" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" Foreground="#182944" Background="#F3F6FC" UseLayoutRounding="True">
+<Window.Resources>
+<Style TargetType="Button">
+<Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="15,10"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Background" Value="#E8EFFF"/><Setter Property="Foreground" Value="#2656C9"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+<Border Name="b" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="11"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border>
+<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value=".78"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value=".48"/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter></Style>
+</Window.Resources>
+<Grid Name="Panel">
+<Grid.ColumnDefinitions><ColumnDefinition Width="286"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Border Background="#122342" Padding="21,29">
+<DockPanel>
+<StackPanel DockPanel.Dock="Top">
+<StackPanel Orientation="Horizontal" Margin="9,0,0,32">
+<Grid Width="40"><Ellipse Width="29" Height="29" Fill="#598AFF"/><Ellipse Stroke="#7CE9D8" StrokeThickness="2" Width="41" Height="13" RenderTransformOrigin=".5,.5"><Ellipse.RenderTransform><RotateTransform Angle="-32"/></Ellipse.RenderTransform></Ellipse></Grid>
+<TextBlock Foreground="White" FontSize="24" FontWeight="Bold" Margin="11,0">Orbit VPN</TextBlock></StackPanel>
+<TextBlock Margin="11,0,0,14" Foreground="#A3B7DB" FontSize="12" FontWeight="Bold">ЛОКАЦИИ</TextBlock></StackPanel>
+<StackPanel DockPanel.Dock="Bottom">
+<Button Name="Guide" Background="#20385F" Foreground="White">Настройка iPhone  ↗</Button>
+<Button Name="Install" Background="Transparent" Foreground="#B7CBF0">Скачать WireGuard  ↗</Button></StackPanel>
+<StackPanel Name="Regions"/>
+</DockPanel></Border>
+<Grid Grid.Column="1" Margin="29,25">
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<DockPanel Margin="0,0,0,18"><TextBlock Name="Engine" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#425A75" FontSize="13"/><TextBlock FontWeight="SemiBold" FontSize="24">Подключение</TextBlock></DockPanel>
+<Border Grid.Row="1" Background="White" CornerRadius="21">
+<StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+<Grid Width="104" Height="104">
+<Ellipse Name="Halo" Fill="#EEF3FC"/><Ellipse Name="Disc" Fill="#DCE6F8" Margin="11"/>
+<Path Name="Power" Stroke="#577398" StrokeThickness="4.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M52,29 L52,51 M40,38 A20,20 0 1 0 64,38"/></Grid>
+<TextBlock Name="State" HorizontalAlignment="Center" FontSize="23" FontWeight="SemiBold" Margin="0,9,0,5"/>
+<TextBlock Name="Detail" TextAlignment="Center" Width="440" TextWrapping="Wrap" FontSize="14" Foreground="#526880" MinHeight="40"/>
+<Button Name="Connect" Background="#315FE7" Foreground="White" Width="230" Height="46" Margin="0,10,0,9" FontSize="16"/>
+<TextBlock Name="Ping" HorizontalAlignment="Center" Foreground="#586E87" FontSize="13"/>
+</StackPanel></Border>
+<Border Grid.Row="2" Background="White" CornerRadius="18" Padding="19,15" Margin="0,16,0,0">
+<StackPanel><DockPanel><Button Name="Remove" DockPanel.Dock="Right" Foreground="#AC3649" Background="Transparent" Padding="6,3">Удалить профиль</Button><TextBlock Name="City" FontSize="18" FontWeight="SemiBold"/></DockPanel>
+<TextBlock Name="Note" Margin="0,6,0,10" TextWrapping="Wrap" Foreground="#526880" FontSize="13" MinHeight="36"/>
+<StackPanel Orientation="Horizontal"><Button Name="Source" Margin="0,0,8,0"/><Button Name="Import" Background="#EFF3F9" Foreground="#274365">Импорт .conf</Button></StackPanel>
+</StackPanel></Border>
+</Grid></Grid></Window>
