@@ -206,13 +206,13 @@ public class Auto {
   bool on=active>=0;
   for(int i=0;i<6;i++){
    rows[i].Content=codes[i]+"     "+cities[i]+(active==i?"   ●":hosts.Length>0?"   ·  "+Candidates(i).Length:"");
-   rows[i].Background=Color(i==selected?"#315FE7":"Transparent");rows[i].IsEnabled=!busy;
+   rows[i].Background=Color(i==selected?"#5842BF":"Transparent");rows[i].IsEnabled=!busy;
   }
   T("Engine").Text=loading?"Обновление списка…":"VPN Gate   /   "+stamp;
   T("City").Text=cities[selected]+"   ·   SSTP";
-  T("Note").Text="Публичные серверы ведут журналы. "+(selected==3||selected==5?"Выбор города не гарантирован. ":"")+"При разрыве VPN интернет останется доступен напрямую.";
-  T("State").Text=busy?"Подожди…":on?"Подключено":"Orbit отключён";
-  T("Detail").Text=message!=""?message:on?cities[active]+"  ·  VPN продолжит работать после закрытия окна.":loading?"Ищу серверы VPN Gate…":hosts.Length==0?"Каталог недоступен. Повтори поиск.":Candidates(selected).Length==0?"Нет серверов в этой стране. Можно повторить поиск.":"Проверю доступность серверов и страну выхода через IPinfo.";
+  T("Note").Text="VPN Gate ведёт журналы. "+(selected==3||selected==5?"Город может отличаться. ":"")+"При обрыве VPN трафик может пойти напрямую.";
+  T("State").Text=busy?"Подожди…":on?"Подключено":"VPN отключён";
+  T("Detail").Text=message!=""?message:on?cities[active]+"  ·  VPN продолжит работать после закрытия окна.":loading?"Ищу серверы VPN Gate…":hosts.Length==0?"Каталог недоступен. Повтори поиск.":Candidates(selected).Length==0?"Серверов в этой стране пока нет. Обнови список позже.":"Orbit проверит доступность серверов, а после подключения сверит IP и страну через IPinfo.";
   B("Connect").Content=on?"Отключить · "+codes[active]:"Подключить";
   B("Connect").IsEnabled=!busy&&(!loading||on);
   B("Source").IsEnabled=!busy&&!loading;
@@ -220,8 +220,8 @@ public class Auto {
   T("Ping").Text="Пинг до 1.1.1.1    "+latency+(speed==""?"":"     ·     "+speed);
   B("Remove").Content=measuring?"Замер…":"Измерить скорость";
   B("Remove").IsEnabled=!busy&&!measuring;
-  ((System.Windows.Shapes.Ellipse)win.FindName("Disc")).Fill=Color(on?"#B6F2DF":"#DCE6F8");
-  ((System.Windows.Shapes.Path)win.FindName("Power")).Stroke=Color(on?"#00785B":"#577398");
+  ((System.Windows.Shapes.Ellipse)win.FindName("Disc")).Fill=Color(on?"#B6F2DF":"#E5E0FF");
+  ((System.Windows.Shapes.Path)win.FindName("Power")).Stroke=Color(on?"#00785B":"#5842BF");
  }
  static async void Connect(){
   if(busy)return;
@@ -259,7 +259,7 @@ public class Auto {
    var b=new Button{Foreground=Brushes.White,HorizontalContentAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,2,0,2),Height=46};
    b.Click+=(s,e)=>{selected=index;message="";Draw();};rows[i]=b;((StackPanel)win.FindName("Regions")).Children.Add(b);
   }
-  B("Remove").Foreground=Color("#2656C9");
+  B("Remove").Foreground=Color("#4B37AF");
   B("Remove").Click+=async(s,e)=>{
    int token=generation;measuring=true;Draw();
    try{string sample=await Task.Run(()=>Measure());if(token==generation&&active==Current())speed=sample;}

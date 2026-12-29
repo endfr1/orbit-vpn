@@ -1,4 +1,4 @@
-#define Version "0.1.0"
+#define Version "0.2.0"
 [Setup]
 AppId={{3EAE636C-5B95-47B1-94AC-C656B0625184}
 AppName=Orbit VPN

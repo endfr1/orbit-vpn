@@ -101,7 +101,7 @@ class Orbit {
   bool ready=Ready(),has=Has(selected),on=active>=0;
   for(int i=0;i<6;i++){
    rows[i].Content=codes[i]+"     "+cities[i]+(active==i?"   ●":Has(i)?"   ✓":"");
-   rows[i].Background=Color(i==selected?"#315FE7":"Transparent");
+   rows[i].Background=Color(i==selected?"#5842BF":"Transparent");
   }
   T("Engine").Text=ready?"WireGuard установлен":"Нет WireGuard";
   T("City").Text=cities[selected]+(has?"  ·  профиль добавлен":"");
@@ -109,13 +109,13 @@ class Orbit {
   B("Source").Content=urls[selected]==""?"Варианты для iPhone ↗":"Получить профиль ↗";
   B("Import").IsEnabled=ready&&!has;
   B("Remove").Visibility=has&&active!=selected?Visibility.Visible:Visibility.Collapsed;
-  T("State").Text=on?(connected?"Сервер ответил":"Нет подтверждения"):"Orbit отключён";
+  T("State").Text=on?(connected?"Сервер ответил":"Нет подтверждения"):"VPN отключён";
   T("Detail").Text=on?cities[active]+(connected?"  ·  Недавний обмен ключами. При закрытии VPN останется включён.":"  ·  Проверь сеть и срок профиля. Служба туннеля установлена.") :
-   !ready?"Установи WireGuard для Windows.":has?"Выбрано подключение — "+cities[selected]:"Выбери локацию и добавь файл WireGuard.";
+   !ready?"Установи WireGuard для Windows.":has?"Выбрано подключение — "+cities[selected]:"Выбери локацию слева и импортируй профиль WireGuard (.conf).";
   B("Connect").Content=on?"Отключить · "+codes[active]:!ready?"Скачать WireGuard":has?"Подключить":"Добавить профиль";
   T("Ping").Text="Пинг до 1.1.1.1    "+latency;
-  ((System.Windows.Shapes.Ellipse)win.FindName("Disc")).Fill=Color(connected?"#B6F2DF":on?"#FFE5AE":"#DCE6F8");
-  ((System.Windows.Shapes.Path)win.FindName("Power")).Stroke=Color(connected?"#00785B":on?"#926310":"#577398");
+  ((System.Windows.Shapes.Ellipse)win.FindName("Disc")).Fill=Color(connected?"#B6F2DF":on?"#FFE5AE":"#E5E0FF");
+  ((System.Windows.Shapes.Path)win.FindName("Power")).Stroke=Color(connected?"#00785B":on?"#926310":"#5842BF");
  }
  static async void Refresh(){
   if(busy||testing)return;
