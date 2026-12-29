@@ -1,0 +1,75 @@
+name: Publish Orbit for Windows
+on:
+  push:
+    branches: [main]
+    paths: ['releases/v*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-orbit
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the installer version and notes
+        id: version
+        shell: pwsh
+        run: |
+          $line = Get-Content installer.iss -First 1
+          if ($line -notmatch '^#define Version "(\d+\.\d+\.\d+)"$') { throw 'Invalid version' }
+          $tag = 'v' + $Matches[1]
+          if (!(Test-Path "releases/$tag.md")) { throw "Missing notes for $tag" }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+      - name: Build and test both clients
+        shell: pwsh
+        run: ./build.ps1
+      - name: Compile installer and verify package contents
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          & $iscc /Q installer.iss
+          if ($LASTEXITCODE) { throw 'Installer build failed' }
+          $setup = Get-Item 'dist/OrbitVPN-*-Windows-x64-Setup.exe'
+          $zip = Get-Item 'OrbitVPN-Windows-x64.zip'
+          Expand-Archive -Path $zip.FullName -DestinationPath smoke
+          foreach ($name in 'OrbitVPN.exe','OrbitWireGuard.exe','VPN.html') {
+            if ((Get-FileHash "dist/$name").Hash -ne (Get-FileHash "smoke/$name").Hash) { throw $name }
+          }
+          New-Item -ItemType Directory packages | Out-Null
+          Copy-Item $setup.FullName,$zip.FullName packages/
+          Copy-Item 'releases/${{ steps.version.outputs.tag }}.md' packages/notes.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbit-release
+          path: packages/
+          if-no-files-found: error
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: orbit-release
+      - name: Publish the tested binaries without replacing existing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.package.outputs.tag }}
+        run: |
+          set -eu
+          installer="OrbitVPN-${TAG#v}-Windows-x64-Setup.exe"
+          sha256sum "$installer" OrbitVPN-Windows-x64.zip > SHA256SUMS.txt
+          gh release create "$TAG" "$installer" OrbitVPN-Windows-x64.zip SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Orbit VPN $TAG · Windows x64" --notes-file notes.md
