@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My VPN profiles</title>
+<link rel="icon" href="Orbit.ico">
+<meta name="description" content="Orbit VPN setup guide for Windows and iPhone">
+<meta property="og:image" content="preview.png">
+<style>
+.logo a {color:#b3f5d9;font-size:15px;z-index:2;padding:7px 12px}
+body{min-height:100svh} .link{white-space:nowrap}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f2f9;color:#19192f;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main,header>div{width:min(94%,1040px);margin:auto}
+header{background:#17172e;color:white;overflow:hidden}
+header>div{position:relative;padding:30px 0 58px}
+.logo{font-size:21px;font-weight:700;display:flex;align-items:center;gap:10px}
+.art{position:absolute;right:1%;top:0;width:36%;height:100%}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.12;letter-spacing:-.04em;margin:24px 0 12px}
+p{margin:4px 0 16px;color:#53516b}
+header p{max-width:min(60%,540px);color:#d2cfec}
+a{color:#4932ac;text-underline-offset:3px}
+nav{display:flex;padding:5px;gap:4px;width:fit-content;background:white;border:1px solid #dcdaec;border-radius:12px;margin:-31px 0 18px;position:relative}
+button,.link{font:inherit;font-weight:600;border:0;border-radius:8px;padding:10px 21px;cursor:pointer;color:#373553;background:white;text-decoration:none;transition:background .15s,color .15s}
+button[aria-pressed=true]{background:#5842bf;color:white}
+.link{background:#eeebfc;color:#4932ac;display:inline-block}
+.link:hover,button[aria-pressed=false]:hover{background:#dfd9fa}
+:focus-visible{outline:3px solid #aa6712;outline-offset:2px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+article,aside{background:white;border-radius:14px;padding:22px;border:1px solid #dedeee;min-width:0}
+article{display:flex;flex-direction:column;align-items:start;position:relative}
+h2{font-size:22px;margin:0 0 8px;letter-spacing:-.02em}
+small{position:absolute;top:22px;right:22px;color:#5842bf;font:700 14px/30px Consolas,monospace;letter-spacing:.06em}
+article p{flex:1}
+label,output{font-size:14px;margin-top:14px;width:100%}
+input{display:block;font:inherit;border:1px solid #b2afca;padding:9px;border-radius:6px;width:100%;color:#19192f;background:white;margin-top:6px}
+aside{margin:18px 0 26px}
+aside:last-child{background:none;border:none;padding:0}
+output{color:#903718}
+output:empty{display:none}
+li{margin:6px 0;padding-left:6px}
+li::marker{color:#5842bf;font-weight:700}
+ol{padding-left:20px}
+@media(max-width:720px){header p{max-width:100%}.art{display:none}main,header>div{width:91%}article,aside{padding:16px}small{top:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header><div>
+<div class="logo"><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15" fill="#927bff"/><ellipse cx="21" cy="21" rx="21" ry="6" fill="none" stroke="#b3f5d9" stroke-width="2" transform="rotate(-32 21 21)"/></svg>Orbit VPN <a href="VPN.html">RU</a></div>
+<h1>My VPN profiles</h1>
+<p>Choose your device and location. Find a provider here and record the expiry date. Connect in your VPN app.</p>
+<svg class="art" viewBox="0 0 360 260" aria-hidden="true">
+<g fill="none" stroke="#56517e" transform="rotate(-28 180 130)">
+<ellipse cx="180" cy="130" rx="185" ry="48"/><ellipse cx="180" cy="130" rx="135" ry="83"/>
+<circle cx="180" cy="130" r="55" fill="#927bff" stroke="none"/>
+<path d="M-5 130a185 48 0 0 0 370 0" stroke="#b3f5d9" stroke-width="3"/>
+<circle cx="72" cy="80" r="7" fill="#b3f5d9" stroke="none"/><circle cx="309" cy="164" r="5" fill="white" stroke="none"/>
+</g></svg></div></header>
+<main><nav aria-label="Device"><button aria-pressed="true">Windows</button><button aria-pressed="false">iPhone</button></nav>
+<aside id="help"></aside>
+<section></section>
+<aside><b>Verify your connection</b>
+<p>Open <a href="https://ipinfo.io/" target="_blank" rel="noopener noreferrer">IPinfo</a> before and after connecting. Compare your IP and country. City estimates can vary.</p>
+Your provider operates the exit server and can see connection metadata. Avoid public VPNs for banking. Keep your .conf files and QR codes private. This page stores expiry dates in your browser.</aside>
+</main>
+<script>
+const regions=[
+['UZ','Uzbekistan','','No confirmed free Windows profile.','uzbekistan'],
+['RU','Russia','russia','Look for Moscow among the free servers.'],
+['SG','Singapore','singapore','Check the Active period before you create a profile.'],
+['PH','Manila','philippines','Look for Manila under Location.'],
+['US','United States','united-states','Choose an available United States server marked FREE.'],
+['TW','Taipei','','No confirmed free Windows profile for Taipei.','taiwan']
+]
+const buttons=document.querySelectorAll('button')
+const link=(url,title,css='')=>`<a class="${css}" target="_blank" rel="noopener noreferrer" href="${url}">${title}</a>`
+function show(phone){
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(phone))))
+ document.querySelector('#help').innerHTML=`<b>Connect with ${link('https://www.wireguard.com/install/','WireGuard')}</b>
+ <ol><li>Install WireGuard for ${phone?'iOS':'Windows'}. Choose a location below.</li>
+ <li>On VPN Jantit, select FREE → Available → Create Username WireGuard. Use a separate profile for each device. Replace it when it expires.</li>
+ <li>${phone?'Display the profile QR code on your computer. In WireGuard on your iPhone, tap + and scan the code.':'Download the .conf file and import the tunnel from this file in WireGuard.'} Switch on the tunnel.</li></ol>
+ ${phone?'For VPN.lat, get the app from the provider’s website and choose the country in the app.':'If all slots are taken, check '+link('https://www.vpnjantit.com/free-wireguard-server-status','server availability')+'.'}`
+ const grid=document.querySelector('section')
+ grid.innerHTML=''
+ for(const [code,name,slug,note,alt] of regions){
+ const card=document.createElement('article')
+ grid.append(card)
+ card.innerHTML=`<small>${code}</small><h2>${name}</h2><p>${phone&&alt?(code==='TW'?'VPN.lat lists Taiwan. The city may vary.':'Check whether VPN.lat lists Uzbekistan.'):note}</p>`
+ if(!slug){
+ if(phone)card.innerHTML+=link('https://vpn.lat/'+alt+'-vpn','Open VPN.lat ↗','link')
+ else card.innerHTML+='<b>Available for iPhone</b>'
+ continue
+ }
+ card.innerHTML+=link('https://www.vpnjantit.com/free-wireguard-'+slug,'Open VPN Jantit ↗','link')+'<label>Expires at (local time)<input type="datetime-local"></label><output></output>'
+ const input=card.querySelector('input'),out=card.querySelector('output'),key='vpn-expiry-'+phone+code
+ try{input.value=localStorage.getItem(key)||''}catch{}
+ const refresh=()=>{out.textContent=input.value&&Date.parse(input.value)<=Date.now()?'Expired. Replace this profile.':''}
+ input.onchange=()=>{refresh();try{localStorage.setItem(key,input.value)}catch{out.textContent='Your browser could not save the date.'}}
+ input.refresh=refresh
+ refresh()
+ }
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i===1))
+show(false)
+setInterval(()=>document.querySelectorAll('input').forEach(el=>el.refresh()),30000)
+</script></html>

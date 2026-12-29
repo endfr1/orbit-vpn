@@ -102,18 +102,24 @@ public class Auto {
   return new string[0];
  }
  static string[] Candidates(int i){return hosts.Where(h=>h.StartsWith(codes[i]+"/")).Select(h=>h.Substring(3)).ToArray();}
+ static DateTime lastRefresh=DateTime.MinValue;
+ static string[] MergeCatalog(string[] found,string[] previous){
+  if(found.Length==0)return previous;
+  // New endpoints first. Retain a small fallback per country missing from a partial feed.
+  return found.Concat(previous.Where(h=>!found.Any(x=>x.StartsWith(h.Substring(0,3))))
+   .GroupBy(h=>h.Substring(0,3)).SelectMany(group=>group.Take(3))).Concat(Known).Distinct().ToArray();
+ }
  static async Task Update(){
   if(loading)return;
   loading=true;Draw();
   try{
-   var tasks=catalogs.Select(u=>Task.Run(()=>Fetch(u))).ToList();
-   string[] found=new string[0];
-   while(tasks.Count>0){
-    var done=await Task.WhenAny(tasks);tasks.Remove(done);found=found.Concat(await done).Distinct().ToArray();
-    if(found.Length>0){hosts=Known.Concat(found).Distinct().ToArray();stamp=DateTime.Now.ToString("HH:mm");Draw();}
-    if(found.Length>0&&tasks.Count<=1&&found.Length>=10)break;
-   }
-   if(found.Length==0)stamp=hosts.Length>0?"резерв":"нет данных";
+   var snapshots=await Task.WhenAll(catalogs.Select(u=>Task.Run(()=>Fetch(u))));
+   var found=snapshots.SelectMany(x=>x).Distinct().ToArray();
+   hosts=MergeCatalog(found,hosts);
+   if(found.Length>0){
+    lastRefresh=DateTime.UtcNow;
+    stamp=DateTime.Now.ToString("HH:mm");
+   }else stamp=hosts.Length>0?"резерв":"нет данных";
   }finally{loading=false;Draw();}
  }
  static bool Check(string endpoint){
@@ -222,6 +228,7 @@ public class Auto {
   B("Remove").IsEnabled=!busy&&!measuring;
   ((System.Windows.Shapes.Ellipse)win.FindName("Disc")).Fill=Color(on?"#B6F2DF":"#E5E0FF");
   ((System.Windows.Shapes.Path)win.FindName("Power")).Stroke=Color(on?"#00785B":"#5842BF");
+  Shell.Render(win,rows);
  }
  static async void Connect(){
   if(busy)return;
@@ -233,8 +240,8 @@ public class Auto {
     int a=active;
     if(await Task.Run(()=>Run("rasdial.exe",Name(a)+" /disconnect",15000))!=0)throw new Exception("Проверь подключение в параметрах Windows.");
    }else{
-    if(stamp!=DateTime.Now.ToString("HH:mm"))await Update();
-    if(!Known.Any(x=>x.StartsWith(codes[i]+"/")))hosts=(await Task.Run(()=>DirectoryFor(i))).Take(3).Concat(hosts).Distinct().ToArray();
+    if(DateTime.UtcNow-lastRefresh>=TimeSpan.FromMinutes(1))await Update();
+    if(Candidates(i).Length==0||!Known.Any(x=>x.StartsWith(codes[i]+"/")))hosts=(await Task.Run(()=>DirectoryFor(i))).Take(3).Concat(hosts).Distinct().ToArray();
     var pool=Candidates(i);
     if(pool.Length==0){message=hosts.Length==0?"Не удалось получить серверы.":"Нет серверов в этой стране. Другая страна не выбрана.";return;}
     message="Проверяю TLS и подключаюсь через Windows…";Draw();
@@ -254,6 +261,7 @@ public class Auto {
  }
  static void Init(){
   using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))win=(Window)XamlReader.Load(stream);
+  Shell.Attach(win,Draw,true);
   for(int i=0;i<6;i++){
    int index=i;
    var b=new Button{Foreground=Brushes.White,HorizontalContentAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,2,0,2),Height=46};
@@ -265,10 +273,10 @@ public class Auto {
    try{string sample=await Task.Run(()=>Measure());if(token==generation&&active==Current())speed=sample;}
    finally{measuring=false;Draw();}
   };
-  B("Source").Content="Обновить список";B("Source").Click+=async(s,e)=>{message="";await Update();};
-  B("Install").Content="VPN в Windows  ↗";B("Install").Click+=(s,e)=>Process.Start("ms-settings:network-vpn");
-  B("Guide").Click+=(s,e)=>Process.Start(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"VPN.html"));
-  B("Import").Content="WireGuard вручную";B("Import").Click+=(s,e)=>Process.Start(new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"OrbitWireGuard.exe")){UseShellExecute=true});
+  B("Source").Click+=async(s,e)=>{message="";await Update();};
+  B("Install").Click+=(s,e)=>Process.Start("ms-settings:network-vpn");
+  B("Guide").Click+=(s,e)=>Process.Start(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,Shell.Guide));
+  B("Import").Click+=(s,e)=>Process.Start(new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"OrbitWireGuard.exe")){UseShellExecute=true});
   B("Connect").Click+=(s,e)=>Connect();win.Closing+=(s,e)=>{e.Cancel=busy;};Draw();
  }
  [STAThread] static int Main(string[] args){
@@ -297,6 +305,8 @@ public class Auto {
    #endif
    var app=new Application();Init();
    if(args.Contains("--test")){
+    var merged=MergeCatalog(new[]{"RU/new.opengw.net:443"},new[]{"RU/old.opengw.net:443","US/old.opengw.net:443"});
+    if(merged[0]!="RU/new.opengw.net:443"||!merged.Contains("US/old.opengw.net:443")||merged.Contains("RU/old.opengw.net:443")||MergeCatalog(new string[0],merged)!=merged)return 9;
     string line="vpn123,1.2.3.4,0,0,0,USA,US,0,0,0,0,0,0,0,"+Convert.ToBase64String(Encoding.ASCII.GetBytes("proto tcp\r\nremote 1.2.3.4 1443\r\n"));
     var parsed=Parse("*vpn_servers\n"+line+"\n"+line.Replace("vpn123","bad;host")+"\n"+line.Replace(",US,",",JP,")+"\n"+line);
     if(parsed.Length!=1||parsed[0]!="US/vpn123.opengw.net:1443")return 2;
@@ -304,11 +314,11 @@ public class Auto {
     var bmp=new System.Windows.Media.Imaging.RenderTargetBitmap(914,642,96,96,PixelFormats.Pbgra32);bmp.Render(surface);
     var enc=new System.Windows.Media.Imaging.PngBitmapEncoder();enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));using(var f=File.Create("preview.png"))enc.Save(f);return 0;
    }
-   app.DispatcherUnhandledException+=(s,e)=>{MessageBox.Show(e.Exception.Message,"Orbit VPN");e.Handled=true;};
+   app.DispatcherUnhandledException+=(s,e)=>{MessageBox.Show(Shell.Translate(e.Exception.Message),"Orbit VPN");e.Handled=true;};
    var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(6)};timer.Tick+=(s,e)=>Tick();timer.Start();
-   var refresh=new DispatcherTimer{Interval=TimeSpan.FromMinutes(15)};refresh.Tick+=async(s,e)=>{if(!busy&&!loading&&active<0)await Update();};refresh.Start();
+   var refresh=new DispatcherTimer{Interval=TimeSpan.FromMinutes(15)};refresh.Tick+=async(s,e)=>{if(!busy&&!loading)await Update();};refresh.Start();
    win.Loaded+=async(s,e)=>{Tick();await Update();};return app.Run(win);
-  }catch(Exception e){if(args.Length>0)Console.Error.WriteLine(e);else MessageBox.Show(e.Message,"Orbit VPN");return 1;}
+  }catch(Exception e){if(args.Length>0)Console.Error.WriteLine(e);else MessageBox.Show(Shell.Translate(e.Message),"Orbit VPN");return 1;}
  }
 }
 

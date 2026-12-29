@@ -1,5 +1,6 @@
-#define Version "0.2.0"
+#define Version "0.3.0"
 [Setup]
+SetupIconFile=Orbit.ico
 AppId={{3EAE636C-5B95-47B1-94AC-C656B0625184}
 AppName=Orbit VPN
 AppVersion={#Version}
@@ -32,6 +33,8 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
+Source: "dist\VPN-en.html"; DestDir: "{app}"; Flags: ignoreversion
+Source: "dist\Orbit.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "dist\OrbitVPN.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "dist\OrbitWireGuard.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "dist\VPN.html"; DestDir: "{app}"; Flags: ignoreversion

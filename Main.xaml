@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="Orbit VPN" Width="914" Height="642" MinWidth="856" MinHeight="624" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" Foreground="#19192F" Background="#F2F2F9" UseLayoutRounding="True">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" WindowStyle="None" ResizeMode="CanResize" Title="Orbit VPN" Width="914" Height="642" MinWidth="856" MinHeight="624" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" Foreground="#19192F" Background="#F2F2F9" UseLayoutRounding="True">
 <Window.Resources>
 <Style TargetType="Button">
 <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="15,10"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Background" Value="#ECEAFD"/><Setter Property="Foreground" Value="#4B37AF"/>
@@ -41,7 +41,7 @@
 <StackPanel Orientation="Horizontal" Margin="9,0,0,26">
 <Grid Width="40"><Ellipse Width="29" Height="29" Fill="#927BFF"/><Ellipse Stroke="#B3F5D9" StrokeThickness="2" Width="41" Height="13" RenderTransformOrigin=".5,.5"><Ellipse.RenderTransform><RotateTransform Angle="-32"/></Ellipse.RenderTransform></Ellipse></Grid>
 <TextBlock Foreground="White" FontSize="24" FontWeight="Bold" Margin="11,0">Orbit VPN</TextBlock></StackPanel>
-<TextBlock Margin="11,0,0,14" Foreground="#AAA6CC" FontSize="12" FontWeight="Bold">ЛОКАЦИИ</TextBlock></StackPanel>
+<TextBlock Name="Locations" Margin="11,0,0,14" Foreground="#AAA6CC" FontSize="12" FontWeight="Bold">ЛОКАЦИИ</TextBlock></StackPanel>
 <StackPanel DockPanel.Dock="Bottom">
 <Button Name="Guide" Background="#2A2949" Foreground="White">Настройка iPhone  ↗</Button>
 <Button Name="Install" Background="Transparent" Foreground="#C9C7E7">Скачать WireGuard  ↗</Button></StackPanel>
@@ -49,7 +49,14 @@
 </DockPanel></Border>
 <Grid Grid.Column="1" Margin="24,18">
 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<DockPanel Margin="0,0,0,12"><TextBlock Name="Engine" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#575771" FontSize="13"/><TextBlock FontWeight="SemiBold" FontSize="24">Подключение</TextBlock></DockPanel>
+<DockPanel Margin="0,0,0,12">
+<StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="10,0,0,0">
+  <Button Name="Language" Padding="5" Width="40" FontSize="13" Margin="0,0,6,0"/>
+  <Button Name="Minimize" Padding="4" Width="35" FontFamily="Segoe MDL2 Assets" FontSize="12" Background="Transparent" Foreground="#242440">&#xE921;</Button>
+  <Button Name="Maximize" Padding="4" Width="35" FontFamily="Segoe MDL2 Assets" FontSize="12" Background="Transparent" Foreground="#242440"/>
+  <Button Name="Dismiss" Padding="4" Width="35" FontFamily="Segoe MDL2 Assets" FontSize="12" Background="Transparent" Foreground="#242440">&#xE8BB;</Button>
+</StackPanel>
+<TextBlock Name="Engine" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#575771" FontSize="13"/><TextBlock Name="Heading" FontWeight="SemiBold" FontSize="22">Подключение</TextBlock></DockPanel>
 <Border Grid.Row="1" Background="White" CornerRadius="14" BorderBrush="#DEDEEF" BorderThickness="1">
 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
 <Grid Height="106" Width="420">

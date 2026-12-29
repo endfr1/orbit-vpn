@@ -116,6 +116,7 @@ class Orbit {
   T("Ping").Text="Пинг до 1.1.1.1    "+latency;
   ((System.Windows.Shapes.Ellipse)win.FindName("Disc")).Fill=Color(connected?"#B6F2DF":on?"#FFE5AE":"#E5E0FF");
   ((System.Windows.Shapes.Path)win.FindName("Power")).Stroke=Color(connected?"#00785B":on?"#926310":"#5842BF");
+  Shell.Render(win,rows);
  }
  static async void Refresh(){
   if(busy||testing)return;
@@ -138,14 +139,14 @@ class Orbit {
     return Tuple.Create(ok,ms);
    });
    if(token==generation){connected=result.Item1;latency=result.Item2;Draw();}
-  }catch{connected=false;latency="—";Draw();T("State").Text="Статус неизвестен";T("Detail").Text="Проверь службу в WireGuard.";}
+  }catch{connected=false;latency="—";Draw();T("State").Text=Shell.Translate("Статус неизвестен");T("Detail").Text=Shell.Translate("Проверь службу в WireGuard.");}
   finally{testing=false;}
  }
  static async void Work(Action task){
   if(busy)return;busy=true;generation++;win.IsEnabled=false;
-  T("State").Text="Обработка…";
+  T("State").Text=Shell.Translate("Обработка…");
   try{await Task.Run(task);}
-  catch(Exception e){MessageBox.Show(win,e.Message,"Orbit VPN");}
+  catch(Exception e){MessageBox.Show(win,Shell.Translate(e.Message),"Orbit VPN");}
   finally{win.IsEnabled=true;busy=false;Refresh();}
  }
  static void Pick(){
@@ -154,6 +155,7 @@ class Orbit {
  }
  static void Init(){
   using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))win=(Window)XamlReader.Load(stream);
+  Shell.Attach(win,Draw,false);
   for(int i=0;i<6;i++){
    int index=i;
    var b=new Button{Foreground=Brushes.White,HorizontalContentAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,2,0,2),Height=46};
@@ -162,12 +164,12 @@ class Orbit {
   }
   string install="https://www.wireguard.com/install/";
   B("Install").Click+=(s,e)=>Open(install);
-  B("Guide").Click+=(s,e)=>Open(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"VPN.html"));
+  B("Guide").Click+=(s,e)=>Open(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,Shell.Guide));
   B("Source").Click+=(s,e)=>Open(urls[selected]==""?"https://vpn.lat/"+(selected==0?"uzbekistan":"taiwan")+"-vpn":"https://www.vpnjantit.com/free-wireguard-"+urls[selected]);
   B("Import").Click+=(s,e)=>Pick();
   B("Remove").Click+=(s,e)=>{
    int i=selected;
-   if(MessageBox.Show(win,"Удалить "+Name(i)+" из WireGuard на этом компьютере?","Orbit VPN",MessageBoxButton.YesNo)==MessageBoxResult.Yes)
+   if(MessageBox.Show(win,Shell.Translate("Удалить "+Name(i)+" из WireGuard на этом компьютере?"),"Orbit VPN",MessageBoxButton.YesNo)==MessageBoxResult.Yes)
     Work(()=>{if(Status(Tunnel(i))==null)File.Delete(PathFor(i)+".dpapi");});
   };
   B("Connect").Click+=(s,e)=>{
@@ -198,10 +200,10 @@ class Orbit {
     }
     return 0;
    }
-   app.DispatcherUnhandledException+=(s,e)=>{MessageBox.Show(e.Exception.Message,"Orbit VPN");e.Handled=true;};
+   app.DispatcherUnhandledException+=(s,e)=>{MessageBox.Show(Shell.Translate(e.Exception.Message),"Orbit VPN");e.Handled=true;};
    Init();var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(6)};
    timer.Tick+=(s,e)=>Refresh();timer.Start();win.Loaded+=(s,e)=>Refresh();return app.Run(win);
-  }catch(Exception e){if(args.Contains("--test"))Console.Error.WriteLine(e);else MessageBox.Show(e.Message,"Orbit VPN");return 1;}
+  }catch(Exception e){if(args.Contains("--test"))Console.Error.WriteLine(e);else MessageBox.Show(Shell.Translate(e.Message),"Orbit VPN");return 1;}
  }
 }
 
